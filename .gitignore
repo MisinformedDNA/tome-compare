@@ -1,0 +1,34 @@
+# Build results
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+.vscode/
+
+# Playwright
+.playwright/
+
+# Test coverage
+coverage/
+*.coverage
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Output files
+*.xlsx
+*.csv
+TomeCompare-*.xlsx

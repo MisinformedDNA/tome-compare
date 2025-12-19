@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "TomeCompare": {
+      "commandName": "Project",
+      "commandLineArgs": "MisinflormedDNA ryujinsan"
+    }
+  }
+}
