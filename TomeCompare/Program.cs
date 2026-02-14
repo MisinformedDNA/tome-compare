@@ -127,8 +127,32 @@ internal sealed class TomeFetcher
 				throw new InvalidOperationException($"Failed to load '{url}' (status {(int?)response?.Status}).");
 			}
 
-			await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-			await page.WaitForSelectorAsync(".MuiCard-root", new PageWaitForSelectorOptions { State = WaitForSelectorState.Attached, Timeout = 30000 });
+			// Check if we got redirected away from the tome page
+			var finalUrl = page.Url;
+			if (!finalUrl.Contains("/tome"))
+			{
+				throw new InvalidOperationException($"Page redirected from tome page to '{finalUrl}'. This usually means:\n" +
+					"  1. The profile doesn't exist or isn't public\n" +
+					"  2. The website requires authentication/login\n" +
+					"  3. The URL structure has changed\n" +
+					"Please check the profile name and try visiting the URL in a browser.");
+			}
+
+			// Wait for the React app to render the cards
+			try
+			{
+				await page.WaitForSelectorAsync(".MuiCard-root", new PageWaitForSelectorOptions { State = WaitForSelectorState.Attached, Timeout = 30000 });
+			}
+			catch (TimeoutException)
+			{
+				// Save debug info
+				var screenshotFile = $"debug-{profile}.png";
+				await page.ScreenshotAsync(new PageScreenshotOptions { Path = screenshotFile, FullPage = true });
+				var htmlFile = $"debug-{profile}.html";
+				await File.WriteAllTextAsync(htmlFile, await page.ContentAsync());
+				throw new InvalidOperationException($"Tome cards not found for profile '{profile}'. The profile may not exist, may be private, or may not have tome data. Debug files saved: {screenshotFile}, {htmlFile}");
+			}
+			
 			return await page.ContentAsync();
 		}
 		catch (PlaywrightException ex)
